@@ -1,0 +1,183 @@
+/* Structural text/layout hooks into MagicMirror's real theme variables
+ * (--font-primary, --color-text*) so it follows the mirror's global
+ * font, size, and color scheme, including any custom.css override.
+ * Status colors (late/on-time/now) are semantic and stay fixed per
+ * user request. Font sizing is left to MM's own .small / .xsmall
+ * utility classes (applied in MMM-ZDiTM.js) rather than hardcoded px.
+ */
+
+.mmm-zditm {
+	font-family: var(--font-primary);
+}
+
+.zditm-stop {
+	margin-bottom: 14px;
+}
+
+.zditm-stop:last-child {
+	margin-bottom: 0;
+}
+
+/* short divider above a stop with `divider: true`, for example between two directions */
+.zditm-divided {
+	margin-top: 16px;
+	padding-top: 12px;
+	position: relative;
+}
+
+.zditm-divided::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	left: 25%;
+	width: 50%;
+	height: 1px;
+	background-color: var(--color-text-dimmed);
+	opacity: 0.5;
+}
+
+.zditm-stop-title {
+	font-weight: bold;
+	color: var(--color-text-bright);
+	margin-bottom: 2px;
+}
+
+.zditm-direction {
+	font-weight: normal;
+	color: var(--color-text-dimmed);
+	margin-left: 6px;
+}
+
+.zditm-table {
+	border-collapse: collapse;
+	width: 100%;
+}
+
+.zditm-row td {
+	padding: 0 8px 0 0;
+	vertical-align: middle;
+}
+
+.zditm-line-cell {
+	/* the td stays a normal table cell — sizing/centering happens on the
+	   inner .zditm-line span, never on the td itself */
+	width: 1%;
+	white-space: nowrap;
+}
+
+.zditm-line {
+	box-sizing: border-box;
+	font-weight: bold;
+	color: var(--color-text-bright);
+	background-color: transparent;
+	border: 2px solid var(--color-text-dimmed);
+	border-radius: 4px;
+	padding: 2px 6px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	line-height: 1;
+	white-space: nowrap;
+}
+
+/* Portrait mirrors ≥900px CSS px wide (e.g. 1080-wide panels) get halved
+   badge chrome, keeping proportions similar to the smaller panels */
+@media (min-width: 900px) {
+	.zditm-line {
+		border-width: 1px;
+		padding: 1px 3px;
+	}
+}
+
+.zditm-headsign {
+	color: var(--color-text);
+}
+
+.zditm-time,
+.zditm-times {
+	text-align: right;
+	white-space: nowrap;
+	color: var(--color-text-bright);
+}
+
+.zditm-clock,
+.zditm-chip-clock {
+	margin-left: 2px;
+}
+
+.zditm-now {
+	color: #6cf;
+	font-weight: bold;
+}
+
+.zditm-delay {
+	display: inline-block;
+	margin-left: 4px;
+}
+
+.zditm-late {
+	color: #ff5c5c;
+}
+
+.zditm-early,
+.zditm-ontime {
+	color: #6cff8a;
+}
+
+.zditm-error {
+	color: var(--color-text-dimmed);
+	font-style: italic;
+}
+
+.zditm-chip-sched {
+	color: var(--color-text-bright);
+}
+
+.zditm-chip-live {
+	color: #6cff8a;
+}
+
+.zditm-chip-late {
+	color: #ff5c5c;
+}
+
+/* early (running ahead of schedule) — dimmed magenta/pink, eye-catching
+   but distinct from the late red */
+.zditm-chip-early {
+	color: #e0559f;
+}
+
+/* board mode */
+.zditm-board-row {
+	display: grid;
+	grid-template-columns: 2.2em 1fr auto 2.9em;
+	align-items: center;
+	column-gap: 0.5em;
+	line-height: 1.6;
+	text-align: left;
+}
+
+.zditm-board-to {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.zditm-board-stop,
+.zditm-board-later,
+.zditm-board-none {
+	color: var(--color-text-dimmed);
+}
+
+.zditm-board-stop {
+	font-size: 0.8em;
+}
+
+.zditm-board-next {
+	font-size: 1.2em;
+	white-space: nowrap;
+}
+
+.zditm-board-later {
+	text-align: right;
+}
