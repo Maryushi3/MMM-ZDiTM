@@ -147,6 +147,24 @@
 	color: #e0559f;
 }
 
+/* columns mode */
+.zditm-next {
+	color: var(--color-text-bright);
+	text-align: left;
+	white-space: nowrap;
+}
+
+.zditm-later {
+	width: 4em;
+	color: var(--color-text-dimmed);
+	text-align: right;
+}
+
+.zditm-other {
+	margin-left: 6px;
+	color: var(--color-text-dimmed);
+}
+
 /* board mode */
 .zditm-board-row {
 	display: grid;

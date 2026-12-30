@@ -39,6 +39,9 @@ Set via `displayMode`:
 - **`detailed`** — one row per individual departure, flattened across a
   stop's lines and sorted by time, each row showing minutes, clock time,
   and a separate delay badge (`+3′` / `•` / `-2′`).
+- **`columns`** — grouped by stop like compact, but calmer: the next departure
+  in minutes, later ones as clock times in columns. The direction is only named
+  in the stop heading, and in a row when that tram goes somewhere else.
 - **`board`** — one short row per line and stop: the next departure big, in
   minutes, and the clock time of the one after it. Best for small screens.
 
@@ -56,7 +59,7 @@ you want to change. `stops` is the one thing you must set yourself.
 | `updateInterval` | `20000` | all | Milliseconds between re-fetches. ZDiTM's own backend refreshes roughly every 10s, so going below ~10000 just repeats requests for identical data. |
 | `fetchLimit` | `20` | all | How many upcoming departures to request per stop *before* filtering down to your configured lines. Raise this if a stop has many other lines and your line's departures are getting pushed past the API's returned window. |
 | `departuresPerLine` | `3` | all | How many upcoming times to keep per line, after filtering. This is a per-line cap, not a per-stop cap — a stop with 2 lines can show up to `departuresPerLine × 2` entries. |
-| `displayMode` | `"compact"` | — | `"compact"`, `"absolute"`, `"detailed"`, or `"board"`. See above. |
+| `displayMode` | `"compact"` | — | `"compact"`, `"absolute"`, `"detailed"`, `"board"`, or `"columns"`. See above. |
 | `absoluteTimeThresholdMinutes` | `15` | compact | Departures at or after this many minutes out show a clock time instead of a countdown. Set to `null` to always show relative minutes (never switch to clock time) in compact mode. |
 | `showClockInCompact` | `true` | compact | When a compact-mode chip is still showing relative minutes (i.e. under the threshold above), also print a small clock time next to it, e.g. `12′ (14:22)`. Set `false` for just `12′`. Has no effect once a chip has switched to clock-time display (no point showing the same time twice). |
 | `detailedMaxRows` | `6` | detailed | Total departure rows shown per stop block, across all of that stop's configured lines combined. |

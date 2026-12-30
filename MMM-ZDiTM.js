@@ -14,7 +14,7 @@ Module.register("MMM-ZDiTM", {
 		departuresPerLine: 3,         // how many upcoming times to keep per line (used by both modes)
 		absoluteTimeThresholdMinutes: 15, // compact mode: departures at/after this many minutes show clock time (e.g. "14:30") instead of relative minutes; set to null to always show relative minutes
 		showClockInCompact: true,     // compact mode: also show a small clock time next to the relative minutes (e.g. "12′ (14:30)"), like detailed mode already does. Only affects departures still shown as relative minutes — departures already past absoluteTimeThresholdMinutes just show the clock time once, not twice.
-		displayMode: "compact",       // "compact" (relative/mixed chips), "absolute" (clock-time-only chips), "detailed" (one row per departure), or "board" (one row per line: next departure big, the one after it small)
+		displayMode: "compact",       // "compact" (relative/mixed chips), "absolute" (clock-time-only chips), "detailed" (one row per departure), "board" (one row per line: next departure big, the one after it small), or "columns" (like compact, but the minutes and the later clock times stand in columns and the direction is only named in the stop heading)
 		detailedMaxRows: 6,           // detailed mode only: total departure rows shown per stop, across all its lines
 		animationSpeed: 0,            // ms for MagicMirror's built-in fade transition on each refresh; 0 = instant swap, no fade (recommended, since this module refreshes often)
 		showHeader: true,
@@ -167,9 +167,7 @@ Module.register("MMM-ZDiTM", {
 				span(to, "zditm-board-stop", stopCfg.short || stopCfg.name);
 				if (first) {
 					const next = span(row, "zditm-board-next", "");
-					next.innerHTML = first.departure_time.departing_now
-						? this.formatCompactTime(first)
-						: `<span class="${this.statusClass(first)}">${this.minutesUntil(first.departure_time.estimated)} min</span>`;
+					next.innerHTML = this.formatNext(first);
 				} else {
 					span(row, "zditm-board-next zditm-board-none", failed ? "brak danych" : "brak");
 				}
@@ -178,6 +176,13 @@ Module.register("MMM-ZDiTM", {
 			});
 		});
 		return board;
+	},
+
+	// "board" and "columns" modes: the next departure, always in minutes.
+	formatNext(dep) {
+		return dep.departure_time.departing_now
+			? this.formatCompactTime(dep)
+			: `<span class="${this.statusClass(dep)}">${this.minutesUntil(dep.departure_time.estimated)} min</span>`;
 	},
 
 	statusClass(dep) {
@@ -219,6 +224,8 @@ Module.register("MMM-ZDiTM", {
 
 		if (this.config.displayMode === "detailed") {
 			this.appendDetailedRows(table, stopCfg, linesData);
+		} else if (this.config.displayMode === "columns") {
+			this.appendColumnRows(table, stopCfg, linesData);
 		} else if (this.config.displayMode === "absolute") {
 			this.appendChipRows(table, stopCfg, linesData, (dep) => this.formatAbsoluteTime(dep));
 		} else {
@@ -254,6 +261,38 @@ Module.register("MMM-ZDiTM", {
 			timesCell.innerHTML = deps.map((dep) => formatTime(dep)).join(", ");
 			row.appendChild(timesCell);
 
+			table.appendChild(row);
+		});
+	},
+
+	// "columns" mode: the next departure in minutes, later ones as clock times
+	// under each other. The headsign is only shown when it is not the direction
+	// in the stop heading, for example for a tram that ends its run early.
+	appendColumnRows(table, stopCfg, linesData) {
+		const columns = Math.max(...Object.values(this.data_by_stop)
+			.flatMap((stop) => Object.values((stop && stop.linesData) || {}))
+			.map((deps) => deps.length));
+
+		stopCfg.lines.forEach((lineNum) => {
+			const deps = linesData[lineNum];
+			if (!deps || deps.length === 0) return;
+
+			const row = document.createElement("tr");
+			row.className = "zditm-row zditm-row-columns";
+			const cell = (cls, html) => {
+				const td = document.createElement("td");
+				td.className = cls;
+				td.innerHTML = html;
+				row.appendChild(td);
+			};
+
+			const headsign = deps[0].trip.headsign.short;
+			const other = headsign === stopCfg.direction ? "" : ` <span class="zditm-other">→ ${headsign}</span>`;
+			cell("zditm-line-cell", `<span class="zditm-line">${lineNum}</span>`);
+			cell("zditm-next", this.formatNext(deps[0]) + other);
+			for (let i = 1; i < columns; i++) {
+				cell("zditm-later", deps[i] ? this.formatClock(deps[i].departure_time.estimated) : "");
+			}
 			table.appendChild(row);
 		});
 	},
